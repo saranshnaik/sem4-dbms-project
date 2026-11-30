@@ -99,7 +99,7 @@ N/A: no evaluation.
 
 ## Limitations & roadmap
 
-- **A `.env` file with database credentials and a JWT secret was committed earlier and is still in this repository's history.** Treat those values as exposed and change them. The Docker build never copies `.env`.
+- A `.env` file is tracked in this repository. Its Azure values look like placeholders and the database values are local defaults, but it also holds a JWT secret; if any value was ever real, change it. The Docker build never copies `.env`.
 - The sample users in `tutor_db.sql` have placeholder passwords (not bcrypt hashes), so they cannot log in; register a new account instead.
 - Lint is not configured beyond the Next.js default; there are no automated tests beyond the smoke test.
 - Roadmap: untrack `.env`, add tests for the booking API, a seed script with real hashed passwords, a screenshot for this README.
