@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+.next
+docs
+scripts
+*.log
+# the committed .env must never enter an image; compose passes configuration explicitly
+.env
+.env.*
+!.env.example
+*.zip
+README.md
