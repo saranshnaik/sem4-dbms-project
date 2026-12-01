@@ -1,0 +1,40 @@
+# TutorConnect: web app + MySQL. Variables are prefixed TUTOR_ so a local .env cannot collide with them.
+services:
+  db:
+    image: mysql:8.4@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${TUTOR_DB_ROOT_PASSWORD:-dev-root-password}
+      MYSQL_DATABASE: tutor_booking_system
+      MYSQL_USER: tutor
+      MYSQL_PASSWORD: ${TUTOR_DB_PASSWORD:-dev-tutor-password}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./tutor_db.sql:/docker-entrypoint-initdb.d/01-tutor_db.sql:ro   # schema + sample rows, loaded on first start
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ututor -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+  web:
+    image: tutor-web:local   # build it first: docker build -t tutor-web:local .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${TUTOR_PORT:-3000}:3000"
+    environment:
+      # names the app reads (see src/lib/db.js and src/config/jwt.js)
+      AZURE_DB_HOST: db
+      AZURE_DB_USER: tutor
+      AZURE_DB_PASSWORD: ${TUTOR_DB_PASSWORD:-dev-tutor-password}
+      AZURE_DB_NAME: tutor_booking_system
+      JWT_SECRET: ${TUTOR_JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+volumes:
+  dbdata:
